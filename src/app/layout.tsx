@@ -1,19 +1,15 @@
 import './globals.css'
-import type { Viewport } from 'next'
-import { Inter } from 'next/font/google'
+import type { Viewport, Metadata } from 'next'
+import { Fraunces, Inter, JetBrains_Mono } from 'next/font/google'
 
-const inter = Inter({ subsets: ['latin'] })
+const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', axes: ['opsz'] })
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
+const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono' })
 
-export const metadata = {
-  title: 'Alain Bruno - FRONT-END Developer',
-  description: 'Portfolio website of Alain Bruno, a passionate front-end developer specializing in modern web technologies.',
-  icons: {
-    icon: [
-      { url: '/icon.svg', type: 'image/svg+xml' },
-      { url: '/favicon.ico', sizes: 'any' },
-    ],
-    apple: '/apple-touch-icon.png',
-  },
+export const metadata: Metadata = {
+  title: 'Alain Bruno — Front-end & mobile developer',
+  description:
+    'Portfolio of Alain Bruno, a front-end and mobile developer in Ibadan, Nigeria building with React, Next.js, TypeScript and Expo.',
 }
 
 export const viewport: Viewport = {
@@ -21,14 +17,10 @@ export const viewport: Viewport = {
   initialScale: 1,
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className={inter.className}>{children}</body>
+    <html lang="en" className={`${fraunces.variable} ${inter.variable} ${mono.variable}`}>
+      <body>{children}</body>
     </html>
   )
 }

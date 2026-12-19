@@ -1,10 +1,10 @@
 const Footer = () => {
   return (
-    <footer className="bg-black text-gray-500">
-      <div className="container-max-width section-padding">
-        <div className="py-8 border-t border-white/10 flex flex-col items-center gap-2 text-center text-sm sm:flex-row sm:justify-between sm:text-left">
+    <footer className="bg-ink text-paper/50">
+      <div className="wrap">
+        <div className="flex flex-col items-center justify-between gap-2 border-t border-paper/10 py-8 font-mono text-xs sm:flex-row">
           <p>© {new Date().getFullYear()} Alain Bruno</p>
-          <p className="break-all sm:break-normal">alainbrunoofficial@gmail.com</p>
+          <p>Built with Next.js &amp; Tailwind</p>
         </div>
       </div>
     </footer>

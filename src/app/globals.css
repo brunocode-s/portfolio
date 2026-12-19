@@ -1,36 +1,61 @@
 @import "tailwindcss";
 
+@theme {
+  --color-paper: #f3efe7;
+  --color-paper-2: #ebe6da;
+  --color-ink: #14110f;
+  --color-mute: #6b645a;
+  --color-line: #d6cfbf;
+  --color-accent: #e4502b;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5.5rem; /* offset for the floating header */
+    scroll-padding-top: 5rem;
     -webkit-text-size-adjust: 100%;
   }
-
   body {
-    @apply bg-white text-gray-900 antialiased;
+    @apply bg-paper text-ink font-sans antialiased;
     overflow-x: hidden;
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: white;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
   }
 }
 
 @layer components {
-  .section-padding {
-    @apply px-4 sm:px-6 lg:px-8;
+  .wrap {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
   }
-
-  .container-max-width {
-    @apply max-w-6xl mx-auto;
-  }
-
   .section {
-    @apply py-16 md:py-24;
+    @apply py-20 md:py-28;
   }
-
-  .section-title {
-    @apply text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight;
+  .eyebrow {
+    @apply font-mono text-xs uppercase tracking-[0.18em] text-mute;
   }
+  .h2 {
+    @apply font-display text-4xl sm:text-5xl md:text-6xl leading-[1.02] tracking-tight;
+  }
+  .chip {
+    @apply rounded-full border border-line px-3 py-1 font-mono text-[11px] text-mute;
+  }
+}
 
-  .section-subtitle {
-    @apply mt-4 text-base sm:text-lg max-w-2xl mx-auto opacity-70;
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
   }
 }

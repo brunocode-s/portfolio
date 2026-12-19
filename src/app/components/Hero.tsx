@@ -1,54 +1,85 @@
-import { Github, Linkedin, Mail, Download } from 'lucide-react'
+import { ArrowDownRight, Download, Mail } from "lucide-react";
+import { GithubIcon as Github, LinkedinIcon as Linkedin } from "./icons";
 
-const socialClass =
-  'flex h-12 w-12 items-center justify-center rounded-full border border-white/15 text-gray-300 hover:bg-white hover:text-black transition-colors'
+const links = [
+  {
+    href: "https://github.com/brunocode-s",
+    label: "GitHub",
+    Icon: Github,
+    external: true,
+  },
+  {
+    href: "https://linkedin.com/in/bruno-alain-269143266",
+    label: "LinkedIn",
+    Icon: Linkedin,
+    external: true,
+  },
+  {
+    href: "mailto:alainbrunoofficial@gmail.com",
+    label: "Email",
+    Icon: Mail,
+    external: false,
+  },
+];
 
 const Hero = () => {
   return (
-    <section className="min-h-svh flex items-center justify-center bg-black text-white bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.10),transparent_60%)]">
-      <div className="container-max-width section-padding pt-28 pb-16 text-center">
-        <span className="inline-block rounded-full border border-white/15 px-4 py-1.5 text-xs sm:text-sm text-gray-300 mb-6">
-          Front-end Developer · Ibadan, Nigeria
-        </span>
-        <h1 className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight mb-6">
-          Hi, I&apos;m Alain Bruno
-        </h1>
-        <p className="text-lg sm:text-xl md:text-2xl text-gray-400 max-w-3xl mx-auto mb-10">
-          A front-end developer creating amazing web experiences with modern
-          technologies and clean code.
+    <section className="relative flex min-h-svh items-end pb-14 pt-32 md:pb-20">
+      <div className="wrap">
+        <p className="eyebrow rise flex items-center gap-2">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+          </span>
+          Open to remote roles · Ibadan, Nigeria
         </p>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-xs sm:max-w-none mx-auto mb-10">
-          <a
-            href="#contact"
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-8 py-3.5 font-medium text-black hover:bg-gray-200 transition-colors"
-          >
-            <Mail size={20} />
-            Get In Touch
-          </a>
-          <a
-            href="/assets/ALAINresume.pdf"
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-white/30 px-8 py-3.5 font-medium text-white hover:bg-white/10 transition-colors"
-          >
-            <Download size={20} />
-            Download Resume
-          </a>
+        <h1 className="rise mt-6 max-w-5xl font-display text-[clamp(2.75rem,8.5vw,7rem)] leading-[0.95] tracking-tight [animation-delay:80ms]">
+          I build fast, considered interfaces for the{" "}
+          <em className="text-accent">web</em> and{" "}
+          <em className="text-accent">mobile</em>.
+        </h1>
+
+        <div className="rise mt-10 grid gap-10 [animation-delay:160ms] md:grid-cols-[1fr_auto] md:items-end">
+          <p className="max-w-xl text-lg leading-relaxed text-mute">
+            I&apos;m Alain, a front-end developer working with React, Next.js,
+            TypeScript and Expo. Right now I&apos;m shipping the Loftspace
+            dashboard and the Chord payments app at Tripplex Technologies.
+          </p>
+
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <a
+              href="#contact"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-ink px-7 py-3.5 font-medium text-paper transition-colors hover:bg-accent"
+            >
+              Get in touch <ArrowDownRight size={18} />
+            </a>
+            <a
+              href="/assets/Alain-Bruno-Resume.pdf"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-ink/25 px-7 py-3.5 font-medium transition-colors hover:border-ink hover:bg-ink hover:text-paper"
+            >
+              <Download size={18} /> Resume
+            </a>
+          </div>
         </div>
 
-        <div className="flex justify-center gap-3">
-          <a href="https://github.com/brunocode-s" target="_blank" rel="noopener noreferrer" aria-label="GitHub" className={socialClass}>
-            <Github size={22} />
-          </a>
-          <a href="https://linkedin.com/in/bruno-alain-269143266" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className={socialClass}>
-            <Linkedin size={22} />
-          </a>
-          <a href="mailto:alainbrunoofficial@gmail.com" aria-label="Email" className={socialClass}>
-            <Mail size={22} />
-          </a>
+        <div className="rise mt-14 flex items-center gap-6 border-t border-line pt-6 [animation-delay:240ms]">
+          {links.map(({ href, label, Icon, external }) => (
+            <a
+              key={label}
+              href={href}
+              {...(external
+                ? { target: "_blank", rel: "noopener noreferrer" }
+                : {})}
+              className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-mute transition-colors hover:text-accent"
+            >
+              <Icon size={16} /> {label}
+            </a>
+          ))}
         </div>
       </div>
     </section>
-  )
-}
+  );
+};
 
-export default Hero
+export default Hero;

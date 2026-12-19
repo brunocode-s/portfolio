@@ -1,4 +1,5 @@
-import { Github, Star, GitFork } from "lucide-react";
+import { Star, GitFork } from "lucide-react";
+import { GithubIcon as Github } from "./icons";
 
 const USERNAME = "brunocode-s";
 const REVALIDATE = 60 * 60; // refresh once an hour
@@ -24,11 +25,11 @@ const LEVELS = {
 } as const;
 
 const levelClass = [
-  "bg-gray-200",
-  "bg-gray-400",
-  "bg-gray-500",
-  "bg-gray-700",
-  "bg-gray-900",
+  "bg-line/70",
+  "bg-accent/30",
+  "bg-accent/55",
+  "bg-accent/80",
+  "bg-accent",
 ];
 
 async function getContributions(): Promise<{
@@ -61,17 +62,20 @@ async function getContributions(): Promise<{
         }),
         next: { revalidate: REVALIDATE },
       });
-      if (!res.ok) throw new Error("graphql failed");
-      const json = await res.json();
-      const cal = json.data.user.contributionsCollection.contributionCalendar;
-      const days: Day[] = cal.weeks.flatMap((w: any) =>
-        w.contributionDays.map((d: any) => ({
-          date: d.date,
-          count: d.contributionCount,
-          level: LEVELS[d.contributionLevel as keyof typeof LEVELS],
-        })),
-      );
-      return { days, total: cal.totalContributions };
+      const json = res.ok ? await res.json() : null;
+      const cal = json?.data?.user?.contributionsCollection?.contributionCalendar;
+      if (cal) {
+        const days: Day[] = cal.weeks.flatMap((w: any) =>
+          w.contributionDays.map((d: any) => ({
+            date: d.date,
+            count: d.contributionCount,
+            level: LEVELS[d.contributionLevel as keyof typeof LEVELS],
+          })),
+        );
+        return { days, total: cal.totalContributions };
+      }
+      // Bad/expired token: fall through to the public proxy below
+      console.warn("[GitHubActivity] GITHUB_TOKEN request failed (" + res.status + "), falling back to public data");
     }
 
     // Without a token: public contributions proxy (no setup needed)
@@ -79,27 +83,36 @@ async function getContributions(): Promise<{
       `https://github-contributions-api.jogruber.de/v4/${USERNAME}?y=last`,
       { next: { revalidate: REVALIDATE } },
     );
-    if (!res.ok) throw new Error("proxy failed");
+    if (!res.ok) throw new Error("proxy failed: " + res.status);
     const json = await res.json();
     return {
       days: json.contributions as Day[],
       total: json.total.lastYear as number,
     };
-  } catch {
+  } catch (e) {
+    console.warn("[GitHubActivity] contributions unavailable:", e);
     return null;
   }
 }
 
+// Calls the GitHub REST API; if the token is rejected, retries without it.
+async function ghFetch(url: string) {
+  const token = process.env.GITHUB_TOKEN;
+  if (token) {
+    const res = await fetch(url, {
+      headers: { Authorization: `Bearer ${token}` },
+      next: { revalidate: REVALIDATE },
+    });
+    if (res.ok) return res;
+    console.warn("[GitHubActivity] token rejected (" + res.status + ") for " + url);
+  }
+  return fetch(url, { next: { revalidate: REVALIDATE } });
+}
+
 async function getRepos(): Promise<Repo[]> {
   try {
-    const res = await fetch(
+    const res = await ghFetch(
       `https://api.github.com/users/${USERNAME}/repos?sort=pushed&per_page=12`,
-      {
-        headers: process.env.GITHUB_TOKEN
-          ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }
-          : undefined,
-        next: { revalidate: REVALIDATE },
-      },
     );
     if (!res.ok) return [];
     const repos: Repo[] = await res.json();
@@ -111,12 +124,7 @@ async function getRepos(): Promise<Repo[]> {
 
 async function getProfile(): Promise<Profile | null> {
   try {
-    const res = await fetch(`https://api.github.com/users/${USERNAME}`, {
-      headers: process.env.GITHUB_TOKEN
-        ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }
-        : undefined,
-      next: { revalidate: REVALIDATE },
-    });
+    const res = await ghFetch(`https://api.github.com/users/${USERNAME}`);
     return res.ok ? await res.json() : null;
   } catch {
     return null;
@@ -192,23 +200,19 @@ const GitHubActivity = async () => {
   const weeks = data ? toWeeks(data.days) : [];
 
   return (
-    <section id="github" className="section bg-gray-100 text-gray-900">
-      <div className="container-max-width section-padding">
-        <div className="text-center mb-10 md:mb-14">
-          <h2 className="section-title">GitHub Activity</h2>
-          <p className="section-subtitle">
-            What I&apos;ve been building lately
-          </p>
-        </div>
+    <section id="github" className="section border-t border-line bg-paper-2">
+      <div className="wrap">
+        <p className="eyebrow mb-4">04 — Activity</p>
+        <h2 className="h2 mb-14">Shipping, in public</h2>
 
         {data && (
-          <div className="rounded-3xl bg-white p-6 sm:p-8 shadow-sm">
+          <div className="rounded-2xl border border-line bg-paper p-6 sm:p-8">
             {/* Stats */}
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 mb-8">
               {stats.map((s) => (
-                <div key={s.label} className="text-center">
-                  <p className="text-2xl sm:text-3xl font-bold">{s.value}</p>
-                  <p className="mt-1 text-xs sm:text-sm text-gray-500">
+                <div key={s.label} className="text-left">
+                  <p className="font-display text-4xl">{s.value}</p>
+                  <p className="mt-1 text-xs sm:text-sm text-mute">
                     {s.label}
                   </p>
                 </div>
@@ -219,7 +223,7 @@ const GitHubActivity = async () => {
             <div className="overflow-x-auto pb-2">
               <div className="mx-auto w-max">
                 {/* Month labels */}
-                <div className="grid grid-flow-col auto-cols-[12px] gap-[3px] mb-1 h-4 text-[10px] text-gray-500">
+                <div className="grid grid-flow-col auto-cols-[12px] gap-[3px] mb-1 h-4 text-[10px] text-mute">
                   {weeks.map((w, i) => {
                     const first = w.find(Boolean);
                     const m = first
@@ -259,7 +263,7 @@ const GitHubActivity = async () => {
                 </div>
 
                 {/* Legend */}
-                <div className="mt-3 flex items-center justify-end gap-1 text-[10px] text-gray-500">
+                <div className="mt-3 flex items-center justify-end gap-1 text-[10px] text-mute">
                   <span className="mr-1">Less</span>
                   {levelClass.map((c) => (
                     <div key={c} className={`h-3 w-3 rounded-[3px] ${c}`} />
@@ -271,6 +275,12 @@ const GitHubActivity = async () => {
           </div>
         )}
 
+        {!data && repos.length === 0 && (
+          <p className="max-w-xl text-mute">
+            Live activity is unavailable right now. You can still browse everything I&apos;ve built on GitHub.
+          </p>
+        )}
+
         {/* Recent repos */}
         {repos.length > 0 && (
           <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -280,18 +290,18 @@ const GitHubActivity = async () => {
                 href={repo.html_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-3xl bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
+                className="rounded-2xl border border-line bg-paper p-6 transition-colors hover:border-ink"
               >
                 <div className="flex items-center gap-2 font-semibold">
                   <Github size={16} />
                   <span className="truncate">{repo.name}</span>
                 </div>
-                <p className="mt-2 text-sm text-gray-600 line-clamp-2">
+                <p className="mt-2 text-sm text-mute line-clamp-2">
                   {repo.description ?? "No description yet"}
                 </p>
-                <div className="mt-4 flex items-center gap-4 text-xs text-gray-500">
+                <div className="mt-4 flex items-center gap-4 text-xs text-mute">
                   {repo.language && (
-                    <span className="rounded-full bg-gray-100 px-2.5 py-1 font-medium text-gray-700">
+                    <span className="chip">
                       {repo.language}
                     </span>
                   )}
@@ -307,12 +317,12 @@ const GitHubActivity = async () => {
           </div>
         )}
 
-        <div className="mt-8 text-center">
+        <div className="mt-8">
           <a
             href={`https://github.com/${USERNAME}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-black px-5 py-2.5 text-sm font-medium text-white hover:bg-neutral-800 transition-colors"
+            className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-accent"
           >
             <Github size={16} />
             View full profile
