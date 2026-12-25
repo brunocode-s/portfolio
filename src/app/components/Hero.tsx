@@ -55,7 +55,7 @@ const Hero = () => {
               Get in touch <ArrowDownRight size={18} />
             </a>
             <a
-              href="/assets/Alain-Bruno-Resume.pdf"
+              href="/assets/Alain_Bruno_Resume.pdf"
               className="inline-flex items-center justify-center gap-2 rounded-full border border-ink/25 px-7 py-3.5 font-medium transition-colors hover:border-ink hover:bg-ink hover:text-paper"
             >
               <Download size={18} /> Resume
